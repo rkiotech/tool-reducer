@@ -26,10 +26,37 @@ tool-reducer is an MCP gateway. It connects to all your MCP servers, indexes the
 
 There are two ways to use it.
 
+## Install
+
+You need Python 3.10 or newer and Git. Install straight from GitHub, choosing the line for how you will use it:
+
+| Use | Command |
+|---|---|
+| LangChain library | `pip install "tool-reducer[langchain,local] @ git+https://github.com/rkiotech/tool-reducer.git"` |
+| MCP gateway | `pip install "tool-reducer[gateway,local] @ git+https://github.com/rkiotech/tool-reducer.git"` |
+| Your own agent loop, no LangChain | `pip install "tool-reducer[local] @ git+https://github.com/rkiotech/tool-reducer.git"` |
+
+`local` adds free local embeddings. Add other extras inside the same brackets:
+
+| Extra | Adds |
+|---|---|
+| `agent` | LangChain `create_agent` and the trimming middleware |
+| `chroma` | Chroma store |
+| `qdrant` | Qdrant store |
+
+For example, the gateway with Qdrant: `pip install "tool-reducer[gateway,local,qdrant] @ git+https://github.com/rkiotech/tool-reducer.git"`
+
+Use a virtual environment:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+```
+
 ## 1. As a library: your tools, your vector DB, your LLM
 
 ```bash
-pip install ".[langchain,local]"
+pip install "tool-reducer[langchain,local] @ git+https://github.com/rkiotech/tool-reducer.git"
 ```
 
 ```python
@@ -86,12 +113,12 @@ so compare cost on your own setup.
 `search_tools` results stay in the chat history and are sent again on every later call. Trim them:
 
 ```python
-from tool_reducer.middleware import ToolCallTrimMiddleware   # pip install ".[agent]"
+from tool_reducer.middleware import ToolCallTrimMiddleware   # needs the `agent` extra
 
 agent = create_agent(model=model, tools=scout.client_tools(), middleware=[ToolCallTrimMiddleware()])
 ```
 
-**Batch trimming (v7):** each trim changes earlier history, which can lose prompt-cache
+**Batch trimming :** each trim changes earlier history, which can lose prompt-cache
 hits. `BatchToolCallTrimMiddleware(batch=10)` (or `BatchToolCallTrimmer(batch=10)` without
 LangChain) leaves the history unchanged for 10 questions, then trims them all at once.
 Whether this is cheaper depends on your model's caching and chat length, so measure it.
@@ -112,7 +139,7 @@ and [`examples/trim_anthropic.py`](examples/trim_anthropic.py).
 ## 2. As an MCP gateway: no code
 
 ```bash
-pip install ".[gateway,local]"
+pip install "tool-reducer[gateway,local] @ git+https://github.com/rkiotech/tool-reducer.git"
 tool-reducer init             # writes tool-reducer.yaml
 tool-reducer sync
 tool-reducer serve            # or: tool-reducer serve --http
@@ -158,7 +185,7 @@ call_timeout: 60
 
 Local (`command`) servers get only a safe set of environment variables plus proxy settings. Give them secrets with `env:`, or set `inherit_env: true` on a server to pass everything.
 
-Install store extras with `pip install ".[chroma]"` or `".[qdrant]"`.
+The `chroma` and `qdrant` stores need the extra of the same name (see [Install](#install)).
 
 ## How gateway sync works
 
@@ -207,7 +234,9 @@ MCPGateway.from_config("tool-reducer.yaml", store=MyStore())
 ## Develop
 
 ```bash
-pip install -e ".[dev,chroma,qdrant]" && pytest
+git clone https://github.com/rkiotech/tool-reducer.git
+cd tool-reducer
+pip install -e ".[dev,chroma,qdrant]"
+pytest
 ```
 
-MIT licensed. If it saves you tokens, a ⭐ helps others find it.
