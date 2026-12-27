@@ -142,11 +142,20 @@ from tool_reducer.middleware import ToolCallTrimMiddleware   # needs the `agent`
 agent = create_agent(model=model, tools=scout.client_tools(), middleware=[ToolCallTrimMiddleware()])
 ```
 
-**Batch trimming (v7):** each trim changes earlier history, which can lose prompt-cache
+**Batch trimming:** each trim changes earlier history, which can lose prompt-cache
 hits. `BatchToolCallTrimMiddleware(batch=10)` (or `BatchToolCallTrimmer(batch=10)` without
 LangChain) leaves the history unchanged for 10 questions, then trims them all at once.
 Whether this is cheaper depends on your model's caching and chat length, so measure it.
 It counts user questions, so it does nothing within one agent task.
+
+```python
+from tool_reducer.middleware import BatchToolCallTrimMiddleware   # needs the `agent` extra
+
+agent = create_agent(model=model, tools=scout.client_tools(),
+                     middleware=[BatchToolCallTrimMiddleware(batch=10)])
+```
+
+With `batch=10`, nothing is trimmed for questions 1–10. At question 11, the search results of the first 10 are trimmed together, and again at question 21 for the next 10. Use it in place of `ToolCallTrimMiddleware`, not alongside it. Runnable example, no API key needed: [`examples/trim_batch_middleware.py`](https://github.com/rkiotech/tool-reducer/blob/main/examples/trim_batch_middleware.py).
 
 Your own agent loop (OpenAI Chat Completions messages):
 
