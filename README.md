@@ -2,6 +2,8 @@
 
 **100 MCP tools in your agent's context? Make it 2.**
 
+**Reduce MCP tool token usage.** If your AI agent has too many tools, fills its context window or picks the wrong tool, tool-reducer puts them all behind two: `search_tools` and `execute_tool`.
+
 tool-reducer is an MCP gateway. It connects to all your MCP servers, indexes their tools in a vector store, and gives your agent just:
 
 | Tool | What it does |
@@ -88,7 +90,7 @@ On the first search or execute after the interval, tool-reducer calls it again a
 
 Not using LangChain? Call `scout.search()` and `scout.execute()` from your own tool wrappers.
 
-Full example: [`examples/agent_deepagents.py`](examples/agent_deepagents.py).
+Full example: [`examples/agent_deepagents.py`](https://github.com/rkiotech/tool-reducer/blob/main/examples/agent_deepagents.py).
 
 ### Short search results
 
@@ -118,7 +120,7 @@ from tool_reducer.middleware import ToolCallTrimMiddleware   # needs the `agent`
 agent = create_agent(model=model, tools=scout.client_tools(), middleware=[ToolCallTrimMiddleware()])
 ```
 
-**Batch trimming :** each trim changes earlier history, which can lose prompt-cache
+**Batch trimming (v7):** each trim changes earlier history, which can lose prompt-cache
 hits. `BatchToolCallTrimMiddleware(batch=10)` (or `BatchToolCallTrimmer(batch=10)` without
 LangChain) leaves the history unchanged for 10 questions, then trims them all at once.
 Whether this is cheaper depends on your model's caching and chat length, so measure it.
@@ -133,8 +135,8 @@ sent = ToolCallTrimmer().trim(messages)   # send `sent`, keep `messages`
 ```
 
 For another message format, subclass `ToolCallTrimmer` and override `is_question`,
-`call_ids` and `shorten`. See [`examples/trim_openai.py`](examples/trim_openai.py)
-and [`examples/trim_anthropic.py`](examples/trim_anthropic.py).
+`call_ids` and `shorten`. See [`examples/trim_openai.py`](https://github.com/rkiotech/tool-reducer/blob/main/examples/trim_openai.py)
+and [`examples/trim_anthropic.py`](https://github.com/rkiotech/tool-reducer/blob/main/examples/trim_anthropic.py).
 
 ## 2. As an MCP gateway: no code
 
@@ -145,7 +147,7 @@ tool-reducer sync
 tool-reducer serve            # or: tool-reducer serve --http
 ```
 
-Point your MCP client at `tool-reducer serve` in place of all your other servers. From Python, this mode is `MCPGateway`; see [`examples/agent_openai.py`](examples/agent_openai.py).
+Point your MCP client at `tool-reducer serve` in place of all your other servers. From Python, this mode is `MCPGateway`; see [`examples/agent_openai.py`](https://github.com/rkiotech/tool-reducer/blob/main/examples/agent_openai.py).
 
 The gateway needs MCP SDK 2.x. `langchain-mcp-adapters` currently needs 1.x, so keep the two modes in separate environments.
 
@@ -240,3 +242,4 @@ pip install -e ".[dev,chroma,qdrant]"
 pytest
 ```
 
+MIT licensed. If it saves you tokens, a ⭐ helps others find it.
