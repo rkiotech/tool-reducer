@@ -19,6 +19,28 @@ tool-reducer is an MCP gateway. It connects to all your MCP servers, indexes the
                         └─────────────────────────────────────────┘
 ```
 
+## How it works
+
+```
+ MCP server tools ──┐
+                    ├──▶ index ──▶ vector DB ◀── search_tools("what I want to do")
+ your own tools  ───┘                                 │
+ (library mode)                                       ▼
+                               execute_tool ◀── agent picks a tool
+```
+
+1. **Collect:** tool-reducer reads the tools from your MCP servers. In library mode it also takes your own tools (LangChain tools and plain Python functions).
+2. **Index:** each tool's name, description and parameter names are turned into embeddings and saved in the vector DB. An optional LLM adds richer search text.
+3. **Search:** the agent calls `search_tools`. Vector search and keyword search over the index are combined, and the best matches are returned (2 by default).
+4. **Execute:** the agent calls `execute_tool`. tool-reducer checks permissions and arguments, then runs the MCP tool or your function.
+
+The agent sees only these two tools, not the whole tool list.
+
+| Mode | MCP tools | Your own tools |
+|---|---|---|
+| Library | Yes, through `langchain-mcp-adapters` | Yes |
+| MCP gateway | Yes | No. Expose them through an MCP server |
+
 - **Any model:** uses ordinary tool calls only
 - **Any MCP server:** stdio or Streamable HTTP
 - **Your choice of store:** SQLite (default), Chroma, Qdrant, or write your own
@@ -30,13 +52,13 @@ There are two ways to use it.
 
 ## Install
 
-You need Python 3.10 or newer and Git. Install straight from GitHub, choosing the line for how you will use it:
+You need Python 3.10 or newer. Install from PyPI, choosing the line for how you will use it:
 
 | Use | Command |
 |---|---|
-| LangChain library | `pip install "tool-reducer[langchain,local] @ git+https://github.com/rkiotech/tool-reducer.git"` |
-| MCP gateway | `pip install "tool-reducer[gateway,local] @ git+https://github.com/rkiotech/tool-reducer.git"` |
-| Your own agent loop, no LangChain | `pip install "tool-reducer[local] @ git+https://github.com/rkiotech/tool-reducer.git"` |
+| LangChain library | `pip install "tool-reducer[langchain,local]"` |
+| MCP gateway | `pip install "tool-reducer[gateway,local]"` |
+| Your own agent loop, no LangChain | `pip install "tool-reducer[local]"` |
 
 `local` adds free local embeddings. Add other extras inside the same brackets:
 
@@ -46,7 +68,7 @@ You need Python 3.10 or newer and Git. Install straight from GitHub, choosing th
 | `chroma` | Chroma store |
 | `qdrant` | Qdrant store |
 
-For example, the gateway with Qdrant: `pip install "tool-reducer[gateway,local,qdrant] @ git+https://github.com/rkiotech/tool-reducer.git"`
+For example, the gateway with Qdrant: `pip install "tool-reducer[gateway,local,qdrant]"`
 
 Use a virtual environment:
 
@@ -58,7 +80,7 @@ source .venv/bin/activate      # Windows: .venv\Scripts\activate
 ## 1. As a library: your tools, your vector DB, your LLM
 
 ```bash
-pip install "tool-reducer[langchain,local] @ git+https://github.com/rkiotech/tool-reducer.git"
+pip install "tool-reducer[langchain,local]"
 ```
 
 ```python
@@ -141,7 +163,7 @@ and [`examples/trim_anthropic.py`](https://github.com/rkiotech/tool-reducer/blob
 ## 2. As an MCP gateway: no code
 
 ```bash
-pip install "tool-reducer[gateway,local] @ git+https://github.com/rkiotech/tool-reducer.git"
+pip install "tool-reducer[gateway,local]"
 tool-reducer init             # writes tool-reducer.yaml
 tool-reducer sync
 tool-reducer serve            # or: tool-reducer serve --http
