@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tool-reducer"
-version = "7.0.0"
+version = "0.1.0"
 description = "Put all your MCP tools behind two: search_tools and execute_tool. Any LLM, any vector DB."
 readme = "README.md"
 license = "MIT"
